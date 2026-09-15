@@ -1,0 +1,70 @@
+{
+  "_comment": "Konzeptionelles Beispiel-Preset fuer RENKER FLINT. Nicht getestet -- Startpunkt fuer Phase 1/2 aus ROADMAP.md. Feldnamen an die tatsaechliche CLI-Version der eingesetzten Basis-Engine anpassen, bevor produktiv genutzt.",
+  "projects": {
+    "rencora-lokara": {
+      "description": "RENCORA AI / LOKARA Assistant-Entwicklung -- lange Sessions, viel Log/JSON/Diff, mehrere MCP-Server",
+      "skill": { "level": "full", "pixelMode": false },
+      "engine": {
+        "compressors": ["json", "log", "diff", "search-result", "text"],
+        "contextWindowPack": true
+      },
+      "cachePlanner": { "enabled": true, "minStablePrefixTokens": 1024 },
+      "trajectoryRewriter": { "enabled": true, "thresholdTokens": 40000 },
+      "mcpServers": ["filesystem", "git"],
+      "subagentTaxTarget": "measure-before-trim"
+    },
+    "renkernet": {
+      "description": "RenkerNet Build-/Deploy-Workflow -- Log-dominiert",
+      "skill": { "level": "lite", "pixelMode": false },
+      "engine": {
+        "compressors": ["log", "json", "diff"],
+        "contextWindowPack": true
+      },
+      "cachePlanner": { "enabled": true, "minStablePrefixTokens": 1024 },
+      "trajectoryRewriter": { "enabled": false },
+      "mcpServers": ["filesystem", "build"],
+      "subagentTaxTarget": "measure-before-trim"
+    },
+    "stylesync-ai": {
+      "description": "StyleSync AI -- Bild-/UI-lastig, wenig Log/JSON, Pixel-Mode vermutlich kontraproduktiv",
+      "skill": { "level": "lite", "pixelMode": false },
+      "engine": {
+        "compressors": ["json", "text"],
+        "contextWindowPack": false
+      },
+      "cachePlanner": { "enabled": true, "minStablePrefixTokens": 2048 },
+      "trajectoryRewriter": { "enabled": false },
+      "mcpServers": ["filesystem"],
+      "subagentTaxTarget": "measure-before-trim"
+    },
+    "resell-automatisierung": {
+      "description": "Reselling-Automatisierung -- viel JSON/API-Polling (Vinted/eBay/Kleinanzeigen)",
+      "skill": { "level": "full", "pixelMode": false },
+      "engine": {
+        "compressors": ["json", "search-result", "text"],
+        "contextWindowPack": true
+      },
+      "cachePlanner": { "enabled": true, "minStablePrefixTokens": 1024 },
+      "trajectoryRewriter": { "enabled": false },
+      "mcpServers": ["filesystem", "http"],
+      "subagentTaxTarget": "measure-before-trim"
+    },
+    "jarvis-assistant": {
+      "description": "JARVIS/FRIDAY-artiger lokaler Steuerungsassistent -- Voice/System-Metriken",
+      "skill": { "level": "lite", "pixelMode": false },
+      "engine": {
+        "compressors": ["json", "log"],
+        "contextWindowPack": true
+      },
+      "cachePlanner": { "enabled": true, "minStablePrefixTokens": 1024 },
+      "trajectoryRewriter": { "enabled": false },
+      "mcpServers": ["filesystem", "system"],
+      "subagentTaxTarget": "measure-before-trim"
+    }
+  },
+  "global": {
+    "rollbackOnRegression": true,
+    "requireProviderReportedEvidence": true,
+    "neverGlobalEnable": "MCP-Server-Zuschnitt bleibt projektspezifisch, siehe ARCHITECTURE.md Abschnitt 2"
+  }
+}

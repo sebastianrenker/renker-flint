@@ -1,47 +1,47 @@
-# ARCHITECTURE.md — Einbettung über alle Renker-Industries-Projekte
+# ARCHITECTURE.md — Embedding across all Renker Industries projects
 
-**[1. Ein Proxy, viele Presets](#1-ein-proxy-viele-presets) · [2. Warum projekt-spezifisch](#2-warum-projekt-spezifisch-nicht-global) · [3. Zusammenspiel](#3-zusammenspiel-mit-bestehenden-renker-industries-konstrukten) · [4. Betriebsmodell](#4-betriebsmodell)**
+**[1. One proxy, many presets](#1-one-proxy-many-presets) · [2. Why project-specific](#2-why-project-specific-not-global) · [3. Interplay](#3-interplay-with-existing-renker-industries-constructs) · [4. Operating model](#4-operating-model)**
 
 ---
 
-## 1. Ein Proxy, viele Presets
+## 1. One proxy, many presets
 
-Der Proxy der Basis-Engine läuft als ein lokaler Prozess pro Maschine (loopback, Provider-Login läuft unverändert durch). Es ergibt keinen Sinn, ihn pro Projekt neu zu installieren — aber jedes Projekt hat einen anderen Tool- und Log-Zuschnitt. FLINT trennt daher **einen gemeinsamen Proxy** von **projektspezifischen Presets**:
+The base engine's proxy runs as one local process per machine (loopback; the provider login passes through unchanged). It makes no sense to reinstall it per project — but every project has a different tool and log profile. FLINT therefore separates **one shared proxy** from **project-specific presets**:
 
 ```
                 ┌─────────────────────────────────────────┐
-                │      Basis-Engine-Proxy (eine Instanz)   │
+                │      Base-engine proxy (one instance)    │
                 │      Engine: detect() + compress()       │
-                │      Cache-Planner · Trajectory Rewriter │
+                │      Cache planner · Trajectory rewriter │
                 └────────────────────┬────────────────────┘
                                      │
         ┌──────────────┬─────────────┼─────────────┬──────────────┐
         ▼              ▼             ▼             ▼              ▼
-  RENCORA/LOKARA   RenkerNet    StyleSync AI   Resell-Automat.  JARVIS/CUSTOS
-  Log/JSON/Diff    UI/Build-Log Bild-lastig    JSON/API-Polling Voice/System
+  RENCORA/LOKARA   RenkerNet    StyleSync AI   Resale automat.  JARVIS/CUSTOS
+  Log/JSON/Diff    UI/build log Image-heavy    JSON/API polling Voice/System
   MCP: fs + git    MCP: fs+build MCP: fs        MCP: fs + http   MCP: fs+system
 ```
 
-Jedes Preset in [`config/`](./config/) beschreibt:
+Each preset in [`config/`](./config/) describes:
 
-- **welche MCP-Server** für dieses Projekt aktiv sind (Hebel B),
-- **welche Skill-Intensität** sinnvoll ist (`lite` für Dauerbetrieb, `ultra` nur bei sehr terser Debugging-Phase),
-- **ob Pixel-Mode** greift (eher nein bei StyleSync AI, das selbst schon bild-lastig arbeitet und wo zusätzliche Bild-Turns die Vorteile auffressen können).
+- **which MCP servers** are active for this project (lever B),
+- **which skill intensity** makes sense (`lite` for continuous operation, `ultra` only for a very terse debugging phase),
+- **whether pixel mode** applies (rather not for StyleSync AI, which already works image-heavily and where additional image turns can eat the benefits).
 
-## 2. Warum projekt-spezifisch, nicht global
+## 2. Why project-specific, not global
 
-Der größte Fehler bei einer globalen „spar-alles"-Konfiguration ist laut den eigenen Warnungen der Basis-Engine: Regelinjektion + Retries + falsches Cache-Accounting können den Verbrauch in die falsche Richtung treiben (ein reales Beispiel dort: 4.3M vs. 1M Tokens, doppelte Wall-Clock-Zeit). Das passiert am ehesten, wenn ein Setup Tools/Regeln lädt, die für das jeweilige Projekt gar nicht relevant sind.
+The biggest mistake in a global "save everything" configuration is, per the base engine's own warnings: rule injection + retries + wrong cache accounting can drive consumption in the wrong direction (a real example there: 4.3M vs. 1M tokens, double the wall-clock time). This happens most easily when a setup loads tools/rules that are not relevant to the given project at all.
 
-Deshalb: **MCP-Server-Zuschnitt pro Projekt** ist der wichtigste architektonische Entscheid in FLINT, nicht optional. Die `subagent-tax`-Diagnose wird pro Projekt-Kontext ausgeführt (nicht einmal global), weil unterschiedliche Projekte unterschiedliche MCP-Server aktiv haben.
+Therefore: **per-project MCP-server tailoring** is the most important architectural decision in FLINT, not optional. The `subagent-tax` diagnosis is run per project context (not once globally), because different projects have different MCP servers active.
 
-## 3. Zusammenspiel mit bestehenden Renker-Industries-Konstrukten
+## 3. Interplay with existing Renker Industries constructs
 
-- **CUSTOS / Guardian-Konzept** (Beweis-basiertes Plugin-Konzept): FLINT liefert CUSTOS potenziell die Mess-Rohdaten (Token-Deltas, Cache-Hit-Raten) als eine der „Beweis"-Quellen, falls das dortige Konzept externe Evidenzquellen vorsieht. Kein Abhängigkeits-Zwang in die andere Richtung.
-- **LOKARA / RENCORA AI**: Lokal-first-Anspruch (keine Cloud-Pflicht) passt zur Architektur der Basis-Engine — Proxy läuft lokal, Originale bleiben in lokaler SQLite, kein externer Server im Pfad. Das ist mit dem DSGVO-/Lokal-Anspruch von LOKARA vereinbar, sofern Provider-Wahl (Anthropic/OpenAI/...) ohnehin schon Teil der bestehenden Architektur ist — FLINT ändert daran nichts, es sitzt nur davor.
-- **RenkerNet**: Build-/Deploy-Logs sind ein Paradebeispiel für Hebel A (85–95% Zielwert bei Logs) — voraussichtlich das Projekt mit dem größten Einzel-Hebel-A-Ertrag.
+- **CUSTOS / guardian concept** (proof-based plugin concept): FLINT can potentially supply CUSTOS with the measurement raw data (token deltas, cache hit rates) as one of the "proof" sources, if that concept foresees external evidence sources. No dependency obligation in the other direction.
+- **LOKARA / RENCORA AI**: the local-first stance (no cloud requirement) fits the base engine's architecture — the proxy runs locally, originals stay in local SQLite, no external server in the path. This is compatible with LOKARA's GDPR/local stance, provided the provider choice (Anthropic/OpenAI/...) is already part of the existing architecture anyway — FLINT does not change that, it only sits in front of it.
+- **RenkerNet**: build/deploy logs are a prime example for lever A (85–95% target value for logs) — likely the project with the largest single lever-A yield.
 
-## 4. Betriebsmodell
+## 4. Operating model
 
-- Ein Proxy-Prozess, projektspezifisch per `FLINT_PROFILE=<projekt>` oder Arbeitsverzeichnis-Erkennung ausgewählt.
-- Presets liegen versioniert in diesem Repo ([`config/`](./config/)), nicht in der lokalen Laufzeit-Config der Basis-Engine direkt — letztere wird beim Setup aus dem versionierten Preset generiert, damit Änderungen nachvollziehbar bleiben (git-Historie statt stiller lokaler Drift).
-- Kein Renker-Industries-Projekt-Code wird verändert, um FLINT einzusetzen — reine Umgebungs-/Proxy-Ebene, analog zum eigenen Anspruch der Basis-Engine, Config-Dateien nie dauerhaft zu editieren (temporäres `wrap` statt dauerhaftem Wrapping).
+- One proxy process, selected project-specifically via `FLINT_PROFILE=<project>` or working-directory detection.
+- Presets live versioned in this repo ([`config/`](./config/)), not directly in the base engine's local runtime config — the latter is generated from the versioned preset at setup, so that changes stay traceable (git history instead of silent local drift).
+- No Renker Industries project code is changed to apply FLINT — a pure environment/proxy layer, analogous to the base engine's own principle of never permanently editing config files (temporary `wrap` instead of permanent wrapping).

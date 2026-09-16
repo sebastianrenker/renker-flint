@@ -1,113 +1,113 @@
-# CONCEPT.md — Wie eine große, ehrliche Reduktion erreichbar ist
+# CONCEPT.md — How a large, honest reduction is achievable
 
-**[1. Das Problem mit pauschalen Sparzahlen](#1-das-problem-mit-pauschalen-sparzahlen) · [2. Zieldefinition](#2-zieldefinition-die-einzige-zahl-die-zählt) · [3. Die vier Hebel](#3-die-vier-hebel--und-warum-sie-sich-multiplizieren) · [4. Warum die Kombination trägt](#4-warum-die-kombination-trägt--und-wo-nicht) · [5. Evidenz-Disziplin](#5-evidenz-disziplin)**
+**[1. The problem with blanket savings numbers](#1-the-problem-with-blanket-savings-numbers) · [2. Target definition](#2-target-definition-the-only-number-that-counts) · [3. The four levers](#3-the-four-levers--and-why-they-multiply) · [4. Why the combination holds](#4-why-the-combination-holds--and-where-not) · [5. Evidence discipline](#5-evidence-discipline)**
 
 ---
 
-## 1. Das Problem mit pauschalen Sparzahlen
+## 1. The problem with blanket savings numbers
 
-Jede pauschale Zahl über „Tokens sparen" ist entweder falsch oder bedeutungslos, weil eine Coding-Session aus grundverschiedenen Token-Kategorien besteht, die sich völlig unterschiedlich verhalten:
+Any blanket number about "saving tokens" is either wrong or meaningless, because a coding session consists of fundamentally different token categories that behave completely differently:
 
-1. **Neuer, einmaliger Content** — dein Prompt, neu geschriebener Code, die erste Antwort des Modells auf eine neue Frage. Hier gibt es strukturell fast nichts zu sparen, ohne Qualität zu verlieren.
-2. **Wiederholt gelesener, redundanter Content** — Tool-Schemas, die bei jedem einzelnen Turn erneut mitgeschickt werden; Logs und Testausgaben, die zu großen Teilen aus Rauschen bestehen; JSON-Antworten, deren Struktur sich wiederholt; alte Konversationshistorie, die nur noch als Kontext mitgeschleift wird.
+1. **New, one-off content** — your prompt, newly written code, the model's first answer to a new question. Here there is structurally almost nothing to save without losing quality.
+2. **Repeatedly read, redundant content** — tool schemas resent on every single turn; logs and test output that are largely noise; JSON responses whose structure repeats; old conversation history dragged along only as context.
 
-Ein reales, gemessenes Beispiel zeigt die Größenordnung: Bei einer auf einer echten Maschine gemessenen Claude-Code-Konfiguration bestanden **219.000 von 267.000 Zeichen des Request-Bodys (82%) aus Tool-Schemas** — bevor der Agent überhaupt etwas getan hat. Das ist Kategorie 2, nicht Kategorie 1.
+A real, measured example shows the order of magnitude: on a Claude Code configuration measured on a real machine, **219,000 of 267,000 characters of the request body (82%) were tool schemas** — before the agent had done anything at all. That is category 2, not category 1.
 
-**Die zentrale Entscheidung von FLINT:** Wir versprechen keine Zahl über „die Session", sondern zielen explizit auf **Kategorie 2 — die wiederholt gelesenen, nicht-neuartigen Tokens**. Das ist ehrlich UND ist für read-lastige Agent-Workflows (wie sie bei RENCORA/LOKARA-Entwicklung mit langen Claude-Code-Sessions, vielen Tool-Calls und MCP-Servern typisch sind) oft der **größere Teil der Rechnung**, nicht ein Nischenfall.
+**FLINT's central decision:** we do not promise a number about "the session," but explicitly target **category 2 — the repeatedly read, non-novel tokens**. That is honest AND, for read-heavy agent workflows (as typical in RENCORA/LOKARA development with long Claude Code sessions, many tool calls, and MCP servers), it is often the **larger part of the bill**, not a niche case.
 
-## 2. Zieldefinition (die einzige Zahl, die zählt)
+## 2. Target definition (the only number that counts)
 
-> **KPI: „Effektive abgerechnete Tokens pro wiederholt gelesenem Artefakt-Typ"** — gemessen getrennt für: Tool-Schema-Präfix, Logs/Testausgaben, JSON-Payloads, Diffs, Suchergebnisse, Browser-Snapshots, alte Turn-Historie.
+> **KPI: "Effective billed tokens per repeatedly-read artifact type"** — measured separately for: tool-schema prefix, logs/test output, JSON payloads, diffs, search results, browser snapshots, old turn history.
 
-Nicht Ziel: Gesamt-Output-Tokens der Antwort (die Skill-Ebene der Basis-Engine spart hier laut deren eigener Messung 0% Input und kann Input sogar erhöhen — das ist bei FLINT bewusst ein kleiner Nebeneffekt, kein Haupthebel).
+Not a target: total output tokens of the answer (the skill layer of the base engine saves 0% input here by its own measurement and can even increase input — with FLINT that is deliberately a small side effect, not a main lever).
 
-Das Ziel wird bewusst **nicht** als einzelne Prozentzahl formuliert. Die belastbare Aussage ist eine *pro Artefakt-Typ getrennte, provider-gemessene* Reduktion — genau die Zahlen, die [`MEASUREMENT.md`](./MEASUREMENT.md) erzeugt.
+The target is deliberately **not** formulated as a single percentage. The dependable statement is a *per-artifact-type, provider-measured* reduction — exactly the numbers that [`MEASUREMENT.md`](./MEASUREMENT.md) produces.
 
-## 3. Die vier Hebel — und warum sie sich multiplizieren
+## 3. The four levers — and why they multiply
 
-Der Trick, um von „50% bei einem Artefakt-Typ" auf eine große Reduktion der gesamten Zielkategorie zu kommen, ist nicht ein besserer einzelner Kompressor. Es ist, dass vier **unabhängige** Hebel auf **verschiedenen Ebenen** ansetzen und sich dadurch multiplizieren statt nur addieren.
+The trick to get from "50% on one artifact type" to a large reduction of the whole target category is not a better single compressor. It is that four **independent** levers act at **different levels** and therefore multiply rather than merely add.
 
-### Hebel A — Engine-Kompression (Detect + Compress)
+### Lever A — Engine compression (Detect + Compress)
 
-Die Detect/Compress-Stufe der Basis-Engine klassifiziert jeden Payload-Typ und wendet einen passenden verlustbehafteten, aber wiederherstellbaren Kompressor an. Dokumentierte Zielwerte pro Typ:
+The base engine's detect/compress stage classifies each payload type and applies a suitable lossy but recoverable compressor. Documented target values per type:
 
-| Typ | Zielwert (Basis-Engine-Doku) |
+| Type | Target value (base-engine docs) |
 |---|---|
 | JSON | 70–90% |
 | Logs | 85–95% |
 | Diffs | 60–80% |
-| Suchergebnisse | 80–95% |
+| Search results | 80–95% |
 | Text/HTML | 50–80% |
 | Code | 40–70% |
-| Browser-Snapshots | bis zu 129.8× kleiner (gemessen an einem Fall) |
+| Browser snapshots | up to 129.8× smaller (measured on one case) |
 
-Das gepinnte 54-Run-Benchmark der Basis-Engine zeigt für die read-lastigsten Einzelfälle bereits **-55.1% (CSV), -50.2% (Log), -46.2% (YAML)** — nah am Zielkorridor, aber allein noch nicht am oberen Rand.
+The base engine's pinned 54-run benchmark already shows, for the most read-heavy single cases, **-55.1% (CSV), -50.2% (log), -46.2% (YAML)** — near the target corridor, but not yet at its upper edge on its own.
 
-**Basis: `benchmark_counterfactual`** (Zahl der Basis-Engine, nicht von uns verifiziert) — Phase 0 in [`MEASUREMENT.md`](./MEASUREMENT.md) misst das auf echten Renker-Repos nach.
+**Basis: `benchmark_counterfactual`** (base-engine number, not verified by us) — phase 0 in [`MEASUREMENT.md`](./MEASUREMENT.md) re-measures this on real Renker repos.
 
-### Hebel B — Subagent-Tax kürzen (den 82%-Block angreifen)
+### Lever B — Trim the subagent tax (attack the 82% block)
 
-Der oben genannte 82%-Tool-Schema-Block ist der größte Einzelposten in vielen Claude-Code-Setups mit vielen MCP-Servern — und er wird von Hebel A nicht automatisch mitkomprimiert, weil er strukturiert und „gültig" aussieht, nicht wie Log-Rauschen.
+The 82% tool-schema block mentioned above is the largest single item in many Claude Code setups with many MCP servers — and it is not automatically compressed by lever A, because it looks structured and "valid," not like log noise.
 
-FLINT-Maßnahmen konkret:
+Concrete FLINT measures:
 
-- Das `subagent-tax`-Diagnosewerkzeug der Basis-Engine als **Diagnose zuerst** ausführen (lokal, keine Provider-Calls) — zeigt exakt, wie viel Prozent des Bodys von welchem MCP-Server kommen.
-- Ungenutzte/selten gebrauchte MCP-Server **pro Projekt** (nicht global) deaktivieren — RENCORA braucht andere Tools als das Resell-Automatisierungs-Projekt.
-- Große, selten geänderte Tool-Schemas via Pixel-Mode in Bild-Form bringen, wo unterstützt — dokumentierter Effekt an der Skill-Ebene selbst: 1.069 → 415 geschätzte Tokens, -61%.
-- Eingeschränkte Subagent-Presets (z. B. nur Investigator-/Builder-/Reviewer-Werkzeuge) verwenden, statt jedem Subagent das volle Werkzeug-Set mitzugeben.
+- Run the base engine's `subagent-tax` diagnostic tool as a **diagnosis first** (local, no provider calls) — shows exactly what percentage of the body comes from which MCP server.
+- Disable unused/rarely used MCP servers **per project** (not globally) — RENCORA needs different tools than the resale-automation project.
+- Bring large, rarely changed tool schemas into image form via pixel mode where supported — documented effect on the skill layer itself: 1,069 → 415 estimated tokens, -61%.
+- Use restricted subagent presets (e.g. only investigator/builder/reviewer tools) instead of giving every subagent the full tool set.
 
-**Erwarteter Effekt:** Eine Reduktion des Schema-Blocks selbst um 40–70% ist bei typischer MCP-Über-Provisionierung realistisch (viele Setups laden Tools, die eine gegebene Session nie aufruft). **Basis: `inferred`**, projektspezifisch zu messen.
+**Expected effect:** a 40–70% reduction of the schema block itself is realistic under typical MCP over-provisioning (many setups load tools a given session never calls). **Basis: `inferred`**, to be measured per project.
 
-### Hebel C — Prompt-Caching auf den (jetzt kleineren) stabilen Präfix
+### Lever C — Prompt caching on the (now smaller) stable prefix
 
-Das ist der Hebel, der den größten Sprung macht, weil er nicht die Token-**Zahl**, sondern den effektiv **abgerechneten Preis** dieser Tokens angreift — und genau danach fragst du, wenn du „Tokens sparen" meinst, weil am Ende die Rechnung zählt.
+This is the lever that makes the biggest jump, because it attacks not the token **count** but the effectively **billed price** of those tokens — and that is exactly what you mean by "save tokens," because in the end the bill is what counts.
 
-Die Basis-Engine enthält einen Cache-Planner, der stabile Präfix-Grenzen erkennt und provider-native Cache-Hints setzt (Anthropic, OpenAI, Bedrock, Gemini). Anthropic's Cache-Reads werden branchenüblich zu einem Bruchteil (Größenordnung ~0.1×) des vollen Input-Preises abgerechnet.
+The base engine contains a cache planner that detects stable prefix boundaries and sets provider-native cache hints (Anthropic, OpenAI, Bedrock, Gemini). Anthropic's cache reads are billed, per industry norm, at a fraction (order of ~0.1×) of the full input price.
 
-Rechnung für den Tool-Schema-Präfix (illustrativ, mit den Zahlen aus der gemessenen Beispielsession):
-- Ohne Caching: 24k Tokens Schema-Präfix × N Turns, jeder voll abgerechnet.
-- Nach Hebel B: Präfix z. B. auf ~10k Tokens reduziert (MCP-Trimming).
-- Mit Hebel C: Ab Turn 2 dieser Session wird dieser Präfix als Cache-Read abgerechnet → effektiv ~1k „Tokens-Äquivalent" statt 10k pro Folge-Turn.
-- **Effektive Reduktion dieses Blocks über eine Session: (24k → 1k) = -96%** — aber eben nur für den *wiederholten* Anteil und nur *ab dem zweiten Turn innerhalb der TTL des Caches*.
+Calculation for the tool-schema prefix (illustrative, with the numbers from the measured example session):
+- Without caching: 24k tokens of schema prefix × N turns, each billed in full.
+- After lever B: prefix reduced to e.g. ~10k tokens (MCP trimming).
+- With lever C: from turn 2 of this session that prefix is billed as a cache read → effectively ~1k "token-equivalent" instead of 10k per subsequent turn.
+- **Effective reduction of this block over a session: (24k → 1k) = -96%** — but only for the *repeated* portion and only *from the second turn within the cache's TTL*.
 
-**Basis: `provider-reported`, sobald live gemessen** — bis dahin `inferred` aus öffentlich bekannten Cache-Preisfaktoren. Genau deswegen verlangt [`MEASUREMENT.md`](./MEASUREMENT.md), dass diese Zahl mit der tatsächlichen Provider-Rechnung verifiziert wird, nicht mit dem lokalen Tokenizer-Schätzer der Basis-Engine.
+**Basis: `provider-reported` once measured live** — until then `inferred` from publicly known cache price factors. Exactly for this reason [`MEASUREMENT.md`](./MEASUREMENT.md) requires this number to be verified against the actual provider bill, not against the base engine's local tokenizer estimate.
 
-### Hebel D — Trajectory Rewriting + Context-Window-Packing
+### Lever D — Trajectory rewriting + context-window packing
 
-Für lange RENCORA-/LOKARA-Entwicklungssessions (mehrere Stunden, viele Turns) wächst die mitgeschleifte Historie. Zwei eingebaute Mechanismen der Basis-Engine greifen hier zusätzlich:
+For long RENCORA/LOKARA development sessions (several hours, many turns) the dragged-along history grows. Two built-in mechanisms of the base engine act additionally here:
 
-- **Context-Window-Packing** — passt Kandidaten-Kontext per BM25-Relevanz, Aktualität und Error-Signal in ein Token-Budget ein, Reihenfolge bleibt erhalten.
-- **Trajectory Rewriter** — verdichtet ältere, geringwertige Zonen der Historie, mit strukturellen Akzeptanz-Checks, bevor das Ergebnis übernommen wird; abgelehnte Rewrites landen nie im Kontext.
+- **Context-window packing** — fits candidate context into a token budget by BM25 relevance, recency, and error signal, preserving order.
+- **Trajectory rewriter** — condenses older, low-value zones of the history, with structural acceptance checks before the result is adopted; rejected rewrites never reach the context.
 
-**Erwarteter Effekt:** Größenordnung 30–60% auf den Historien-Anteil einer langen Session — abhängig davon, wie viel Alt-Kontext tatsächlich noch referenziert wird. **Basis: `inferred`.**
+**Expected effect:** order of 30–60% on the history portion of a long session — depending on how much old context is actually still referenced. **Basis: `inferred`.**
 
-## 4. Warum die Kombination trägt — und wo nicht
+## 4. Why the combination holds — and where not
 
-Für eine typische read-lastige RENCORA-/LOKARA-Session (viele Tool-Calls, mehrere MCP-Server, Log-/JSON-/Diff-lastige Debugging-Phasen) sieht die Ziel-Kategorie ungefähr so aus:
+For a typical read-heavy RENCORA/LOKARA session (many tool calls, several MCP servers, log/JSON/diff-heavy debugging phases) the target category looks roughly like this:
 
-| Anteil an „wiederholten" Tokens | Hebel | Realistischer Reduktionsbereich |
+| Share of "repeated" tokens | Lever | Realistic reduction range |
 |---|---|---|
-| Logs/JSON/Diffs/Suche | Hebel A — Engine-Kompression | 46–90% je Typ |
-| Tool-Schema-Präfix | Hebel B — MCP-Trimming + Pixel-Mode | 40–70% |
-| Verbleibender Präfix über die Session | Hebel C — Prompt-Caching | zusätzlich ~85–95% auf das, was nach B übrig bleibt |
-| Alte Historie in langen Sessions | Hebel D — Rewriter + Packing | 30–60% |
+| Logs/JSON/diffs/search | Lever A — engine compression | 46–90% per type |
+| Tool-schema prefix | Lever B — MCP trimming + pixel mode | 40–70% |
+| Remaining prefix across the session | Lever C — prompt caching | an additional ~85–95% on what remains after B |
+| Old history in long sessions | Lever D — rewriter + packing | 30–60% |
 
-Da B und C auf demselben Block sequenziell wirken (erst kleiner machen, dann den Rest günstiger machen) und A/D auf separaten Blöcken wirken, ist eine **große, kumulierte Reduktion auf die Zielkategorie „wiederholt gelesene Tokens" in read-/tool-lastigen Sessions realistisch und mit den in [`MEASUREMENT.md`](./MEASUREMENT.md) beschriebenen Mitteln überprüfbar** — nicht als Marketingzahl, sondern als Ergebnis einer Rechnung, die jeder Schritt einzeln offenlegt.
+Because B and C act sequentially on the same block (first make it smaller, then make the rest cheaper) and A/D act on separate blocks, a **large, cumulative reduction of the target category "repeatedly read tokens" in read/tool-heavy sessions is realistic and verifiable with the means described in [`MEASUREMENT.md`](./MEASUREMENT.md)** — not as a marketing number, but as the result of a calculation that discloses every step individually.
 
-### Wo das Ziel NICHT gilt (explizit)
+### Where the target does NOT apply (explicitly)
 
-- **Kurze, einmalige Q&A-Sessions ohne wiederholten Kontext** — hier ist die Zielkategorie klein bis nicht vorhanden; der Skill-Overhead kann sogar netto mehr kosten. Nicht einsetzen bzw. Skill-Ebene auf `off` lassen.
-- **Reine Code-Generierung ohne Log-/Such-/Diff-lastige Phasen** — Hebel A greift kaum, Hebel C hilft nur beim System-Prompt.
-- **Pro-Request abgerechnete Tools** (z. B. GitHub-Copilot-Premium-Requests) — Token-Einsparung senkt hier die Rechnung nicht, weil nicht nach Tokens abgerechnet wird.
-- **Erster Turn jeder neuen Session** — Cache-Hebel (C) greift erst ab Wiederholung; Cold-Start-Turns sehen die vollen Kosten.
+- **Short, one-off Q&A sessions without repeated context** — here the target category is small to nonexistent; the skill overhead can even cost more net. Do not use, or leave the skill layer `off`.
+- **Pure code generation without log/search/diff-heavy phases** — lever A barely applies, lever C only helps the system prompt.
+- **Per-request-billed tools** (e.g. GitHub Copilot premium requests) — token savings do not lower the bill here, because billing is not by tokens.
+- **First turn of every new session** — the cache lever (C) only applies from repetition on; cold-start turns see the full cost.
 
-## 5. Evidenz-Disziplin
+## 5. Evidence discipline
 
-Jede Zahl in diesem Repo wird mit einer Basis versehen:
+Every number in this repo is given a basis:
 
-- **`inferred`** — lokale Schätzung, meist aus dem Offline-Tokenizer der Basis-Engine oder öffentlich bekannten Preisfaktoren.
-- **`benchmark_counterfactual`** — ein gepinntes, nachvollziehbares Benchmark-Ergebnis der Basis-Engine (übernommen, nicht selbst erzeugt).
-- **`provider-reported`** — tatsächliche Nutzungszahlen aus der Anthropic/OpenAI/Google-Rechnung.
-- **`verified`** — nur nach Reproduktion auf einer echten Renker-Industries-Session mit committeten Rohdaten.
+- **`inferred`** — local estimate, usually from the base engine's offline tokenizer or publicly known price factors.
+- **`benchmark_counterfactual`** — a pinned, reproducible benchmark result of the base engine (adopted, not self-produced).
+- **`provider-reported`** — actual usage figures from the Anthropic/OpenAI/Google bill.
+- **`verified`** — only after reproduction on a real Renker Industries session with committed raw data.
 
-Keine Aussage in diesem Konzept wird als `verified` behauptet, bevor Phase 0/1 aus [`MEASUREMENT.md`](./MEASUREMENT.md) durchlaufen wurden.
+No statement in this concept is claimed as `verified` before phases 0/1 of [`MEASUREMENT.md`](./MEASUREMENT.md) have been run.

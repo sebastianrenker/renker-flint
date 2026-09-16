@@ -1,33 +1,33 @@
 # ROADMAP.md
 
-## Phase 0 — Baseline (kein Risiko, keine Änderung am Setup)
-- [ ] Token-Sink-Analyse (`learn`) auf RENCORA/LOKARA-Projektverzeichnis laufen lassen
-- [ ] `subagent-tax`-Diagnose (isoliert + real) laufen lassen
-- [ ] Session-Statistik (`stats`) für bestehende Sessions exportieren
-- [ ] Ergebnisse in `measurements/baseline-*.json` committen
+## Phase 0 — Baseline (no risk, no change to the setup)
+- [ ] Run the token-sink analysis (`learn`) on the RENCORA/LOKARA project directory
+- [ ] Run the `subagent-tax` diagnosis (isolated + real)
+- [ ] Export session statistics (`stats`) for existing sessions
+- [ ] Commit results in `measurements/baseline-*.json`
 
-## Phase 1 — Installation, minimal-invasiv
-- [ ] Skill-Ebene der Basis-Engine installieren — Effekt: klein, aber ohne Proxy-Risiko, guter erster Testpunkt
-- [ ] CLI der Basis-Engine installieren, Proxy einmal per temporärem `wrap` (nicht dauerhaft) testen
-- [ ] Phase 1 aus `MEASUREMENT.md` für Hebel A durchlaufen
+## Phase 1 — Installation, minimally invasive
+- [ ] Install the base engine's skill layer — effect: small, but without proxy risk, a good first test point
+- [ ] Install the base engine's CLI, test the proxy once via a temporary `wrap` (not permanent)
+- [ ] Run phase 1 from `MEASUREMENT.md` for lever A
 
-## Phase 2 — Projekt-Presets
-- [ ] Für jedes aktive Projekt (RENCORA/LOKARA, RenkerNet, StyleSync AI, Resell-Automatisierung, JARVIS) ein Preset in `config/` ableiten
-- [ ] MCP-Server-Zuschnitt pro Projekt (Hebel B) umsetzen
-- [ ] Phase 2 aus `MEASUREMENT.md` durchlaufen, Regressionstest pro Projekt
+## Phase 2 — Project presets
+- [ ] Derive a preset in `config/` for each active project (RENCORA/LOKARA, RenkerNet, StyleSync AI, resale automation, JARVIS)
+- [ ] Implement per-project MCP-server tailoring (lever B)
+- [ ] Run phase 2 from `MEASUREMENT.md`, regression test per project
 
-## Phase 3 — Caching + lange Sessions
-- [ ] Cache-Planner aktivieren, auf Anthropic-Sessions verifizieren (`provider-reported`)
-- [ ] Trajectory Rewriter für RENCORA/LOKARA-Langsessions aktivieren (Threshold konservativ starten)
-- [ ] Phase 3 aus `MEASUREMENT.md` durchlaufen
+## Phase 3 — Caching + long sessions
+- [ ] Enable the cache planner, verify on Anthropic sessions (`provider-reported`)
+- [ ] Enable the trajectory rewriter for RENCORA/LOKARA long sessions (start the threshold conservatively)
+- [ ] Run phase 3 from `MEASUREMENT.md`
 
-## Phase 4 — Dauerbetrieb + Regressions-Guard
-- [ ] Dauerhaftes Wrapping erst nach bestandener Phase 1–3, nicht vorher
-- [ ] Wiederkehrenden Auto-Rollback-Lauf (z. B. wöchentlich) etablieren
-- [ ] Einfacher Vergleichs-Check: letzte N Sessions vs. Baseline aus Phase 0, Abweichung nach unten löst Review aus (nicht automatisches Abschalten — erst verstehen, dann entscheiden)
-- [ ] `CONCEPT.md` Abschnitt 5 mit den dann `verified` gewordenen Zahlen aktualisieren
+## Phase 4 — Continuous operation + regression guard
+- [ ] Permanent wrapping only after phases 1–3 pass, not before
+- [ ] Establish a recurring auto-rollback run (e.g. weekly)
+- [ ] Simple comparison check: last N sessions vs. the phase-0 baseline; a downward deviation triggers a review (not automatic shutdown — understand first, then decide)
+- [ ] Update `CONCEPT.md` section 5 with the numbers that have then become `verified`
 
-## Nicht-Ziele (bewusst ausgeklammert)
-- Kein Fork der Basis-Engine, kein eigener Proxy-Code — FLINT bleibt Konfigurations-/Mess-Ebene.
-- Keine automatische Skill-Ultra-Aktivierung ohne projektbezogene Prüfung — Skill-Intensität ist ein UX-Entscheid pro Projekt, kein globaler Schalter.
-- Keine Reduktions-Behauptung auf die Gesamtrechnung, solange Phase 4 aus `MEASUREMENT.md` nicht gezeigt hat, wie groß Kategorie 2 tatsächlich am jeweiligen Projekt ist.
+## Non-goals (deliberately excluded)
+- No fork of the base engine, no own proxy code — FLINT stays a configuration/measurement layer.
+- No automatic skill-ultra activation without a project-specific check — skill intensity is a per-project UX decision, not a global switch.
+- No reduction claim on the overall bill as long as phase 4 of `MEASUREMENT.md` has not shown how large category 2 actually is for the respective project.

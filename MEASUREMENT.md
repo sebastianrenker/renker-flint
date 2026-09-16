@@ -1,49 +1,49 @@
-# MEASUREMENT.md — Die Reduktion falsifizieren, nicht behaupten
+# MEASUREMENT.md — Falsify the reduction, don't assert it
 
-**[Phase 0 — Baseline](#phase-0--baseline-vor-jeder-änderung) · [Phase 1 — Hebel A](#phase-1--hebel-a-isoliert-testen) · [Phase 2 — Hebel B](#phase-2--hebel-b-isoliert-testen) · [Phase 3 — Hebel C](#phase-3--hebel-c-messen-der-entscheidende-schritt) · [Phase 4 — Gesamtzahl](#phase-4--gesamtzahl-für-die-zielkategorie) · [Rollback](#rollback-regel)**
+**[Phase 0 — Baseline](#phase-0--baseline-before-any-change) · [Phase 1 — Lever A](#phase-1--test-lever-a-in-isolation) · [Phase 2 — Lever B](#phase-2--test-lever-b-in-isolation) · [Phase 3 — Lever C](#phase-3--measure-lever-c-the-decisive-step) · [Phase 4 — Overall number](#phase-4--overall-number-for-the-target-category) · [Rollback](#rollback-rule)**
 
 ---
 
-Jeder Schritt hier folgt einer einfachen Grundregel: Vergleiche die *provider-abgerechneten* Gesamtwerte für dieselbe Aufgabe mit und ohne die Betriebsschicht. Steigen die abgerechneten Kosten für dieselbe Aufgabe, wird die Schicht für diesen Workload abgeschaltet. FLINT wendet diese Regel auf jeden einzelnen Hebel einzeln an, bevor sie kombiniert werden.
+Every step here follows one simple ground rule: compare the *provider-billed* totals for the same task with and without the operations layer. If the billed cost for the same task rises, the layer is switched off for that workload. FLINT applies this rule to each single lever individually before they are combined.
 
-## Phase 0 — Baseline (vor jeder Änderung)
+## Phase 0 — Baseline (before any change)
 
-1. Die Token-Sink-Analyse der Basis-Engine (`learn`) auf mindestens einem produktiven Projekt (empfohlen: RENCORA/LOKARA, da dort die längste Historie existiert) — liest lokal, read-only, rankt Token-Sinks nach Größe.
-2. Die `subagent-tax`-Diagnose — misst den realen Tool-Schema-Anteil auf deiner Maschine, im Isolations-Modus zusätzlich für den Floor-Wert ohne projektspezifische MCP-Server.
-3. Session-Statistik (`stats`) für die letzten N Sessions als Referenzpunkt.
-4. Ergebnis dokumentieren: Anteil Kategorie 1 (neu) vs. Kategorie 2 (wiederholt) am Gesamtvolumen, pro Projekt. Ohne diese Zahl ist jede Reduktions-Behauptung nicht überprüfbar, weil unklar bliebe, worauf sie sich bezieht.
+1. The base engine's token-sink analysis (`learn`) on at least one production project (recommended: RENCORA/LOKARA, since it has the longest history) — reads locally, read-only, ranks token sinks by size.
+2. The `subagent-tax` diagnosis — measures the real tool-schema share on your machine, additionally in isolation mode for the floor value without project-specific MCP servers.
+3. Session statistics (`stats`) for the last N sessions as a reference point.
+4. Document the result: share of category 1 (new) vs. category 2 (repeated) of the total volume, per project. Without this number, any reduction claim is unverifiable, because it would remain unclear what it refers to.
 
-**Abnahmekriterium Phase 0:** Baseline-Zahlen liegen vor, mit Zeitstempel und Werkzeug-Version, committed in diesem Repo unter `measurements/baseline-<projekt>-<datum>.json` (Rohdaten, keine Behauptung).
+**Acceptance criterion phase 0:** baseline numbers exist, with timestamp and tool version, committed in this repo under `measurements/baseline-<project>-<date>.json` (raw data, not a claim).
 
-## Phase 1 — Hebel A isoliert testen
+## Phase 1 — Test lever A in isolation
 
-1. Ein A/B-Lauf (`trial`) auf einer realistischen, wiederholbaren Aufgabe — mit und ohne Betriebsschicht.
-2. Der Trial-Report — Vergleich der providerseitig gemeldeten Tokens, nicht nur der lokalen Schätzung.
-3. Für jeden Artefakt-Typ (Log, JSON, Diff, Suche), der in der Aufgabe vorkommt, den gemessenen Reduktionswert gegen die in [`CONCEPT.md`](./CONCEPT.md) genannten Zielkorridore prüfen.
+1. An A/B run (`trial`) on a realistic, repeatable task — with and without the operations layer.
+2. The trial report — comparison of provider-reported tokens, not just the local estimate.
+3. For each artifact type (log, JSON, diff, search) that appears in the task, check the measured reduction value against the target corridors named in [`CONCEPT.md`](./CONCEPT.md).
 
-**Abnahmekriterium:** Reduktion ist `provider-reported`, nicht nur `inferred`, für mindestens 3 wiederholte Läufe pro Aufgabentyp.
+**Acceptance criterion:** reduction is `provider-reported`, not just `inferred`, for at least 3 repeated runs per task type.
 
-## Phase 2 — Hebel B isoliert testen
+## Phase 2 — Test lever B in isolation
 
-1. `subagent-tax`-Report vor und nach MCP-Trimming pro Projekt vergleichen.
-2. Prüfen, dass keine für das Projekt tatsächlich genutzte Tool-Funktion verloren geht (Regressionstest: dieselbe Aufgabe muss weiterhin lösbar sein — Qualität geht nie zulasten der Ersparnis, analog zum Auto-Rollback der Basis-Engine, das Änderungen zurücknimmt, wenn sie die Tokens/Turn nicht senken).
+1. Compare the `subagent-tax` report before and after MCP trimming per project.
+2. Verify that no tool function actually used by the project is lost (regression test: the same task must still be solvable — quality never at the expense of the saving, analogous to the base engine's auto-rollback, which reverts changes if they do not lower tokens/turn).
 
-**Abnahmekriterium:** Schema-Präfix-Größe sinkt messbar, UND alle bisherigen Tool-Aufrufe der letzten 30 Tage (aus der Session-Statistik) sind mit dem getrimmten Set weiterhin abbildbar.
+**Acceptance criterion:** schema-prefix size drops measurably, AND all past tool calls of the last 30 days (from the session statistics) are still representable with the trimmed set.
 
-## Phase 3 — Hebel C messen (der entscheidende Schritt)
+## Phase 3 — Measure lever C (the decisive step)
 
-1. Cache-Planner aktivieren, Session mit mind. 5 Turns fahren, bei der derselbe Präfix wiederholt auftritt.
-2. Provider-Antwort auf `cache_read_input_tokens` / äquivalentes Feld prüfen (Anthropic Usage-Objekt) — das ist die einzige Quelle, die hier zählt, nicht der lokale Schätzer.
-3. Effektive Kostenreduktion für diesen Block berechnen: `(voller Preis - (Cache-Write-Anteil × voller Preis + Cache-Read-Anteil × Cache-Preis)) / voller Preis`.
+1. Enable the cache planner, run a session with at least 5 turns in which the same prefix recurs.
+2. Check the provider response for `cache_read_input_tokens` / equivalent field (Anthropic usage object) — that is the only source that counts here, not the local estimator.
+3. Compute the effective cost reduction for this block: `(full price - (cache-write share × full price + cache-read share × cache price)) / full price`.
 
-**Abnahmekriterium:** Gemessener Wert ist `provider-reported` und liegt im in [`CONCEPT.md`](./CONCEPT.md) Abschnitt 3 genannten Korridor (~85–95% auf den nach Phase 2 verbliebenen Präfix). Weicht er ab, wird die Zahl in `CONCEPT.md` korrigiert — nicht die Messung angepasst, bis sie passt.
+**Acceptance criterion:** measured value is `provider-reported` and lies within the corridor named in [`CONCEPT.md`](./CONCEPT.md) section 3 (~85–95% on the prefix remaining after phase 2). If it deviates, the number in `CONCEPT.md` is corrected — not the measurement adjusted until it fits.
 
-## Phase 4 — Gesamtzahl für die Zielkategorie
+## Phase 4 — Overall number for the target category
 
-1. Aus Phase 1–3 die kumulierte Reduktion für die Zielkategorie „wiederholt gelesene Tokens" berechnen (nicht Gesamt-Session).
-2. Gegen die Baseline aus Phase 0 den Anteil dieser Kategorie an der Gesamtrechnung multiplizieren, um die **Auswirkung auf die Gesamtrechnung** zu erhalten (diese Zahl ist typischerweise kleiner als die Reduktion auf die Zielkategorie, weil Kategorie 1 nicht komprimierbar ist — und das ist beabsichtigt ehrlich, siehe `CONCEPT.md` Abschnitt 1).
-3. Beide Zahlen getrennt berichten: „X% auf Zielkategorie wiederholt gelesener Tokens" UND „Y% auf Gesamtrechnung dieses Projekts" — nie nur die größere Zahl ohne die kleinere.
+1. From phases 1–3, compute the cumulative reduction for the target category "repeatedly read tokens" (not the whole session).
+2. Multiply against the phase-0 baseline by the share of this category in the overall bill, to obtain the **impact on the overall bill** (this number is typically smaller than the reduction on the target category, because category 1 is not compressible — and that is deliberately honest, see `CONCEPT.md` section 1).
+3. Report both numbers separately: "X% on the target category of repeatedly read tokens" AND "Y% on the overall bill of this project" — never only the larger number without the smaller one.
 
-## Rollback-Regel
+## Rollback rule
 
-Jede Maßnahme, die in Phase 1–3 die Tokens/Kosten pro Turn nicht senkt (gemessen `provider-reported`), wird zurückgenommen — analog zum Auto-Rollback der Basis-Engine, das genau das automatisiert. FLINT übernimmt dieses Prinzip manuell, bis eine äquivalente Automatisierung für die Renker-Presets existiert (siehe [`ROADMAP.md`](./ROADMAP.md), Phase 4).
+Any measure that in phases 1–3 does not lower tokens/cost per turn (measured `provider-reported`) is reverted — analogous to the base engine's auto-rollback, which automates exactly that. FLINT adopts this principle manually until an equivalent automation for the Renker presets exists (see [`ROADMAP.md`](./ROADMAP.md), phase 4).

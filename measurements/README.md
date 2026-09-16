@@ -1,3 +1,3 @@
 # measurements/
 
-Hier landen die Rohdaten aus `MEASUREMENT.md` — je eine Datei pro Baseline-/Trial-Lauf, benannt `<phase>-<projekt>-<datum>.json`. Diese Dateien sind die einzige Grundlage, auf der Zahlen in `CONCEPT.md` von `inferred`/`benchmark_counterfactual` zu `verified` hochgestuft werden. Leer, bis Phase 0 aus `ROADMAP.md` durchgeführt wurde.
+This is where the raw data from `MEASUREMENT.md` lands — one file per baseline/trial run, named `<phase>-<project>-<date>.json`. These files are the only basis on which numbers in `CONCEPT.md` are promoted from `inferred`/`benchmark_counterfactual` to `verified`. Empty until phase 0 of `ROADMAP.md` has been run.

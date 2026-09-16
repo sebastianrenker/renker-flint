@@ -2,89 +2,89 @@
 
 # RENKER FLINT
 
-**Betriebsschicht über der Token-Reduktions-Basis-Engine, die die Token-Kosten read-lastiger Agent-Sessions nachweisbar senkt — und jede Zahl belegt, statt sie zu behaupten.**
+**An operations layer over the token-reduction base engine that provably lowers the token cost of read-heavy agent sessions — and backs every number with evidence instead of asserting it.**
 
-![Status](https://img.shields.io/badge/status-Konzeptphase-orange)
-![Layer](https://img.shields.io/badge/typ-Konfig%20%C2%B7%20Mess%20%C2%B7%20Betrieb-blue)
-![Evidence](https://img.shields.io/badge/evidenz-gelabelt-informational)
+![Status](https://img.shields.io/badge/status-concept%20phase-orange)
+![Layer](https://img.shields.io/badge/type-config%20%C2%B7%20measure%20%C2%B7%20operate-blue)
+![Evidence](https://img.shields.io/badge/evidence-labeled-informational)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![No vendored code](https://img.shields.io/badge/fremd--code-0%20Zeilen-lightgrey)
+![No vendored code](https://img.shields.io/badge/vendored--code-0%20lines-lightgrey)
 
-**[Warum](#-warum-dieses-repo-existiert) · [Was FLINT misst](#-was-flint-misst) · [Die vier Hebel](#-die-vier-hebel) · [Die Zahlen](#-die-zahlen) · [Wann einsetzen](#-wann-einsetzen--wann-nicht) · [Status](#-status)**
+**[Why](#-why-this-repo-exists) · [What FLINT measures](#-what-flint-measures) · [The four levers](#-the-four-levers) · [The numbers](#-the-numbers) · [When to use it](#-when-to-use-it--when-not) · [Status](#-status)**
 
 </div>
 
 ---
 
-> Renker Industries interne Referenz. Kein eigenständiges Tool, kein Fork, kein Vendoring von Fremd-Code. FLINT ist die Konfigurations-, Mess- und Betriebsschicht, die eine externe Token-Reduktions-Basis-Engine (Skill + Engine + Proxy) so einsetzt, dass die Einsparung für *definierte, read-lastige Workloads* — nicht für jede Session — verlässlich groß ausfällt und das auch **beweist**, statt es zu behaupten.
+> Renker Industries internal reference. Not a standalone tool, not a fork, no vendoring of third-party code. FLINT is the configuration, measurement, and operations layer that applies an external token-reduction base engine (skill + engine + proxy) so that the saving for *defined, read-heavy workloads* — not every session — is reliably large, and **proves** it rather than claiming it.
 
-## 🌍 Warum dieses Repo existiert
+## 🌍 Why this repo exists
 
-Die zugrunde liegende Basis-Engine ist selbst explizit vorsichtig mit Prozentzahlen: die Skill-Ebene spart 0% Input, kostet sogar Input, und die gemessenen Proxy-Zahlen liegen je nach Fall zwischen -27% (schlechtester Fall im Referenz-Benchmark) und -55% (bester Einzelfall), im Mix bei -33.2%. Die eine große Marketingzahl, die jeder erwartet, gibt es dort bewusst nicht.
+The underlying base engine is itself explicitly cautious with percentages: the skill layer saves 0% input, actually costs input, and the measured proxy numbers range from -27% (worst case in the reference benchmark) to -55% (best single case), averaging -33.2% in the mix. The one big marketing number everyone expects is deliberately absent there.
 
-**FLINT hält sich an dieselbe Disziplin.** Statt einer pauschalen Prozentzahl über „die Session" definiert dieses Konzept präzise, *für welche Kategorie von Tokens* und *unter welchen Bedingungen* eine große, verlässliche Reduktion realistisch und nachweisbar ist — nämlich für die **wiederholt gelesenen, nicht neuartigen** Anteile einer Session (Tool-Schemas, Logs, JSON, Diffs, Suchergebnisse, alte Historie) — und liefert das Mess-Protokoll, mit dem du das auf deinen eigenen RENCORA-/LOKARA-/RenkerNet-Sessions selbst verifizierst, bevor du dich darauf verlässt.
+**FLINT holds to the same discipline.** Instead of a blanket percentage across "the session," this concept defines precisely *for which category of tokens* and *under what conditions* a large, reliable reduction is realistic and demonstrable — namely for the **repeatedly read, non-novel** parts of a session (tool schemas, logs, JSON, diffs, search results, old history) — and provides the measurement protocol you use to verify it yourself on your own RENCORA/LOKARA/RenkerNet sessions before you rely on it.
 
-## 🎯 Was FLINT misst
+## 🎯 What FLINT measures
 
-Eine Coding-Session besteht aus zwei grundverschiedenen Token-Kategorien:
+A coding session consists of two fundamentally different token categories:
 
-| Kategorie | Beispiele | Sparpotenzial |
+| Category | Examples | Savings potential |
 |---|---|---|
-| **1 — Neu / einmalig** | dein Prompt, neu geschriebener Code, die erste Antwort auf eine neue Frage | strukturell fast nichts, ohne Qualitätsverlust |
-| **2 — Wiederholt gelesen** | Tool-Schemas jedes Turns, Logs & Testausgaben, JSON-Payloads, Diffs, Suchergebnisse, alte Historie | groß — und in read-/tool-lastigen Sessions oft der größere Teil der Rechnung |
+| **1 — New / one-off** | your prompt, newly written code, the first answer to a new question | structurally almost none, without quality loss |
+| **2 — Repeatedly read** | tool schemas every turn, logs & test output, JSON payloads, diffs, search results, old history | large — and in read/tool-heavy sessions often the larger part of the bill |
 
-FLINT zielt **ausschließlich auf Kategorie 2** und macht diese Grenze überall explizit. Der KPI ist *„effektive abgerechnete Tokens pro wiederholt gelesenem Artefakt-Typ"* — getrennt gemessen, nicht als eine Sammelzahl. Details: [`CONCEPT.md`](./CONCEPT.md).
+FLINT targets **category 2 only** and makes that boundary explicit everywhere. The KPI is *"effective billed tokens per repeatedly-read artifact type"* — measured separately, not as one aggregate number. Details: [`CONCEPT.md`](./CONCEPT.md).
 
-## 🧱 Die vier Hebel
+## 🧱 The four levers
 
-FLINT kombiniert vier **unabhängige** Mechanismen der Basis-Engine, die auf **verschiedenen Ebenen** ansetzen und sich dadurch multiplizieren statt nur addieren:
+FLINT combines four **independent** mechanisms of the base engine that act at **different levels** and therefore multiply rather than merely add:
 
-| Hebel | Was er tut | Greift an |
+| Lever | What it does | Acts on |
 |---|---|---|
-| **A — Engine-Kompression** | typ-spezifische, wiederherstellbare Kompression von Logs/JSON/Diffs/Suche | Payload-Volumen |
-| **B — Subagent-Tax-Trimming** | den Tool-Schema-Präfix pro Projekt kleiner schneiden | größten Einzelblock vieler MCP-Setups |
-| **C — Prompt-Cache-Planung** | stabilen Präfix ab Turn 2 als günstigen Cache-Read abrechnen | den *Preis* der Tokens, nicht die Zahl |
-| **D — Trajectory-Rewriting** | alte, geringwertige Historie verdichten | Kontext langer Sessions |
+| **A — Engine compression** | type-specific, recoverable compression of logs/JSON/diffs/search | payload volume |
+| **B — Subagent-tax trimming** | cut the tool-schema prefix smaller per project | the largest single block of many MCP setups |
+| **C — Prompt-cache planning** | bill the stable prefix from turn 2 as a cheap cache read | the *price* of the tokens, not their count |
+| **D — Trajectory rewriting** | condense old, low-value history | the context of long sessions |
 
-Warum sich das multipliziert und wo es **nicht** greift: [`CONCEPT.md`](./CONCEPT.md), Abschnitt 3–4.
+Why this multiplies and where it does **not** apply: [`CONCEPT.md`](./CONCEPT.md), sections 3–4.
 
-## 📊 Die Zahlen
+## 📊 The numbers
 
-Noch ist **keine** Zahl in diesem Repo `verified`. Jede trägt eine Evidenz-Basis:
+No number in this repo is `verified` yet. Each carries an evidence basis:
 
-| Basis | Bedeutung |
+| Basis | Meaning |
 |---|---|
-| `inferred` | lokale Schätzung (Offline-Tokenizer oder öffentlich bekannte Preisfaktoren) |
-| `benchmark_counterfactual` | gepinntes, nachvollziehbares Benchmark-Ergebnis der Basis-Engine (übernommen, nicht selbst erzeugt) |
-| `provider-reported` | tatsächliche Nutzungszahlen aus der Anthropic/OpenAI/Google-Rechnung |
-| `verified` | nur nach Reproduktion auf einer echten Renker-Industries-Session mit committeten Rohdaten |
+| `inferred` | local estimate (offline tokenizer or publicly known price factors) |
+| `benchmark_counterfactual` | pinned, reproducible benchmark result of the base engine (adopted, not self-produced) |
+| `provider-reported` | actual usage figures from the Anthropic/OpenAI/Google bill |
+| `verified` | only after reproduction on a real Renker Industries session with committed raw data |
 
-Die erste `provider-reported`-Messung entsteht in Phase 0 des [`ROADMAP.md`](./ROADMAP.md). Bis dahin bleibt jede Aussage bewusst als Schätzung markiert.
+The first `provider-reported` measurement is produced in phase 0 of the [`ROADMAP.md`](./ROADMAP.md). Until then, every statement is deliberately marked as an estimate.
 
-## 🗂 Struktur dieses Repos
+## 🗂 Structure of this repo
 
-| Datei | Inhalt |
+| File | Content |
 |---|---|
-| [`CONCEPT.md`](./CONCEPT.md) | Das Konzept: Ziel-Kategorie, die vier Hebel, warum sie sich multiplizieren, Grenzen, Evidenz-Disziplin |
-| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Wie FLINT über alle Renker-Industries-Projekte (RENCORA/LOKARA, RenkerNet, StyleSync AI, Resell-Automatisierung, JARVIS, CUSTOS) gelegt wird |
-| [`MEASUREMENT.md`](./MEASUREMENT.md) | Das Mess- und Abnahme-Protokoll — wie du den Claim auf deiner eigenen Maschine falsifizierst statt glaubst |
-| [`ROADMAP.md`](./ROADMAP.md) | Phasenplan von Baseline-Messung bis zum laufenden Regressions-Guard |
-| [`config/renker-flint.preset.json`](./config/renker-flint.preset.json) | Beispiel-Konfiguration als Startpunkt für Presets pro Projekt |
-| [`measurements/`](./measurements/) | Rohdaten aller Mess-Läufe — die einzige Grundlage, auf der eine Zahl zu `verified` hochgestuft wird |
+| [`CONCEPT.md`](./CONCEPT.md) | The concept: target category, the four levers, why they multiply, limits, evidence discipline |
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | How FLINT is layered over all Renker Industries projects (RENCORA/LOKARA, RenkerNet, StyleSync AI, resale automation, JARVIS, CUSTOS) |
+| [`MEASUREMENT.md`](./MEASUREMENT.md) | The measurement and acceptance protocol — how you falsify the claim on your own machine instead of believing it |
+| [`ROADMAP.md`](./ROADMAP.md) | Phase plan from baseline measurement to the running regression guard |
+| [`config/renker-flint.preset.json`](./config/renker-flint.preset.json) | Example configuration as a starting point for per-project presets |
+| [`measurements/`](./measurements/) | Raw data of all measurement runs — the only basis on which a number is promoted to `verified` |
 
-## 🧭 Wann einsetzen · wann nicht
+## 🧭 When to use it · when not
 
-| ✅ Einsetzen | ⛔ Nicht einsetzen |
+| ✅ Use it | ⛔ Don't use it |
 |---|---|
-| Lange, read-/tool-lastige Sessions (viele Tool-Calls, mehrere MCP-Server) | Kurze, einmalige Q&A ohne wiederholten Kontext |
-| Log-/JSON-/Diff-lastige Debugging-Phasen | Reine Code-Generierung ohne Log-/Such-/Diff-Anteil |
-| Token-basiert abgerechnete Provider | Pro-Request abgerechnete Tools (z. B. Copilot-Premium-Requests) |
-| Ab dem 2. Turn innerhalb der Cache-TTL | Cold-Start-Turns (Cache-Hebel greift noch nicht) |
+| Long, read/tool-heavy sessions (many tool calls, several MCP servers) | Short, one-off Q&A without repeated context |
+| Log/JSON/diff-heavy debugging phases | Pure code generation without log/search/diff share |
+| Token-billed providers | Per-request-billed tools (e.g. Copilot premium requests) |
+| From turn 2 onward within the cache TTL | Cold-start turns (the cache lever does not apply yet) |
 
 ## 🚦 Status
 
-**Konzeptphase.** Phase 0 (Baseline-Messung) ist der erste Schritt, siehe [`ROADMAP.md`](./ROADMAP.md). Solange keine `provider-reported`-Rohdaten in [`measurements/`](./measurements/) liegen, ist FLINT ein begründeter Plan — keine belegte Ersparnis.
+**Concept phase.** Phase 0 (baseline measurement) is the first step, see [`ROADMAP.md`](./ROADMAP.md). As long as no `provider-reported` raw data lives in [`measurements/`](./measurements/), FLINT is a reasoned plan — not a proven saving.
 
-## 📜 Lizenz
+## 📜 License
 
-Dieses Repo (Konzept, Doku, Beispiel-Configs) steht unter MIT, siehe [`LICENSE`](./LICENSE). Es enthält **keinen** fremden Code — die zugrunde liegende Basis-Engine (Proxy/Engine) ist separat lizenziert und wird hier nur als externe Umgebungs-Ebene *eingesetzt*, nicht eingebettet. Vor produktivem Einsatz die jeweilige Original-Lizenz der eingesetzten Basis-Engine prüfen — das ist keine Rechtsberatung.
+This repo (concept, docs, example configs) is under MIT, see [`LICENSE`](./LICENSE). It contains **no** third-party code — the underlying base engine (proxy/engine) is licensed separately and is only *applied* here as an external environment layer, not embedded. Before production use, check the respective original license of the base engine you apply — this is not legal advice.

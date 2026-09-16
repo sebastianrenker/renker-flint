@@ -1,8 +1,8 @@
 {
-  "_comment": "Konzeptionelles Beispiel-Preset fuer RENKER FLINT. Nicht getestet -- Startpunkt fuer Phase 1/2 aus ROADMAP.md. Feldnamen an die tatsaechliche CLI-Version der eingesetzten Basis-Engine anpassen, bevor produktiv genutzt.",
+  "_comment": "Conceptual example preset for RENKER FLINT. Not tested -- a starting point for phases 1/2 of ROADMAP.md. Adapt the field names to the actual CLI version of the applied base engine before production use.",
   "projects": {
     "rencora-lokara": {
-      "description": "RENCORA AI / LOKARA Assistant-Entwicklung -- lange Sessions, viel Log/JSON/Diff, mehrere MCP-Server",
+      "description": "RENCORA AI / LOKARA Assistant development -- long sessions, lots of log/JSON/diff, several MCP servers",
       "skill": { "level": "full", "pixelMode": false },
       "engine": {
         "compressors": ["json", "log", "diff", "search-result", "text"],
@@ -14,7 +14,7 @@
       "subagentTaxTarget": "measure-before-trim"
     },
     "renkernet": {
-      "description": "RenkerNet Build-/Deploy-Workflow -- Log-dominiert",
+      "description": "RenkerNet build/deploy workflow -- log-dominated",
       "skill": { "level": "lite", "pixelMode": false },
       "engine": {
         "compressors": ["log", "json", "diff"],
@@ -26,7 +26,7 @@
       "subagentTaxTarget": "measure-before-trim"
     },
     "stylesync-ai": {
-      "description": "StyleSync AI -- Bild-/UI-lastig, wenig Log/JSON, Pixel-Mode vermutlich kontraproduktiv",
+      "description": "StyleSync AI -- image/UI-heavy, little log/JSON, pixel mode likely counterproductive",
       "skill": { "level": "lite", "pixelMode": false },
       "engine": {
         "compressors": ["json", "text"],
@@ -37,8 +37,8 @@
       "mcpServers": ["filesystem"],
       "subagentTaxTarget": "measure-before-trim"
     },
-    "resell-automatisierung": {
-      "description": "Reselling-Automatisierung -- viel JSON/API-Polling (Vinted/eBay/Kleinanzeigen)",
+    "resale-automation": {
+      "description": "Resale automation -- lots of JSON/API polling (Vinted/eBay/Kleinanzeigen)",
       "skill": { "level": "full", "pixelMode": false },
       "engine": {
         "compressors": ["json", "search-result", "text"],
@@ -50,7 +50,7 @@
       "subagentTaxTarget": "measure-before-trim"
     },
     "jarvis-assistant": {
-      "description": "JARVIS/FRIDAY-artiger lokaler Steuerungsassistent -- Voice/System-Metriken",
+      "description": "JARVIS/FRIDAY-style local control assistant -- voice/system metrics",
       "skill": { "level": "lite", "pixelMode": false },
       "engine": {
         "compressors": ["json", "log"],
@@ -65,6 +65,6 @@
   "global": {
     "rollbackOnRegression": true,
     "requireProviderReportedEvidence": true,
-    "neverGlobalEnable": "MCP-Server-Zuschnitt bleibt projektspezifisch, siehe ARCHITECTURE.md Abschnitt 2"
+    "neverGlobalEnable": "MCP-server tailoring stays project-specific, see ARCHITECTURE.md section 2"
   }
 }
